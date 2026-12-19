@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOAShop — Ecosistema Completo</title>
+<meta name="description" content="MOAShop: Catálogo, pedidos, Norbelio Points, Movers y Promotores. Desde Moa, Holguín, Cuba.">
+<link rel="manifest" href="manifest.json">
+<style>
+  /* ===== PALETA DE COLORES (TUYA) ===== */
+  :root{
+    --bg: #F8FAFC;
+    --panel: #FFFFFF;
+    --ink: #0B1E33;
+    --ink-soft: #4A5C6E;
+    --line: #DCE4EC;
+    --blue: #1A3A6B;
+    --blue-deep: #0D1F3C;
+    --red: #C62828;
+    --green-secondary: #2E7D32;
+    --orange: #F57C00;
+    --yellow: #F9A825;
+    --amber: #F57C00;
+    --amber-ink: #FFFFFF;
+    --radius: 14px;
+    --shadow: 0 10px 30px rgba(26,58,107,0.10);
+    --font-display:'Fraunces', Georgia, serif;
+    --font-body:'Work Sans', -apple-system, Segoe UI, sans-serif;
+    --wa: #25D366;
+    --tg: #0088cc;
+  }
+  
+  html.dark{
+    --bg: #0A111A;
+    --panel: #142433;
+    --ink: #E8EDF2;
+    --ink-soft: #8A9CAE;
+    --line: #1E3448;
+    --blue: #3A7AB5;
+    --blue-deep: #1A3A6B;
+    --red: #E53935;
+    --green-secondary: #4CAF50;
+    --orange: #FF9800;
+    --yellow: #FDD835;
+    --amber: #FF9800;
+    --amber-ink: #FFFFFF;
+    --shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--font-body);
+    transition:background .3s ease, color .3s ease;
+  }
+  h1,h2,h3{font-family:var(--font-display); margin:0; letter-spacing:-0.01em;}
+  a{color:inherit;}
+
+  /* HEADER (con nuevos botones) */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:var(--panel); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 20px;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .brand{display:flex; align-items:center; gap:10px;}
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg, var(--blue), var(--blue-deep));
+    display:flex;align-items:center;justify-content:center;
+    color:#fff;font-family:var(--font-display);font-weight:700;font-size:15px;
+  }
+  .brand-name{font-family:var(--font-display); font-size:1.25rem; font-weight:600;}
+  .brand-tag{font-size:.65rem; color:var(--ink-soft); margin-top:-2px; display:flex; gap:6px;}
+  .brand-tag span{background:var(--line); padding:0 6px; border-radius:4px; color:var(--ink);}
+  .head-actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .icon-btn{
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+    background:var(--bg); display:flex;align-items:center;justify-content:center;
+    cursor:pointer; font-size:1.1rem; transition:.2s;
+  }
+  .icon-btn:hover{background:var(--line);}
+  .points-pill{
+    display:flex; align-items:center; gap:6px;
+    background:var(--amber); color:var(--amber-ink);
+    padding:6px 12px; border-radius:999px; font-weight:600; font-size:.85rem;
+    white-space:nowrap;
+  }
+  .level-badge{
+    font-size:.65rem; background:rgba(0,0,0,0.2); padding:1px 8px; border-radius:999px;
+    color:#fff; margin-left:2px;
+  }
+  .location-selector{
+    display:flex; align-items:center; gap:6px; font-size:.75rem;
+  }
+  .location-selector select{
+    padding:4px 8px; border-radius:999px; border:1px solid var(--line);
+    background:var(--bg); color:var(--ink); font-size:.7rem;
+  }
+  .header-btn{
+    background:var(--blue); color:#fff; border:none;
+    padding:4px 12px; border-radius:999px; font-size:.7rem; font-weight:600;
+    cursor:pointer; transition:.2s;
+  }
+  .header-btn:hover{background:var(--blue-deep);}
+  .header-btn.green{background:var(--green-secondary);}
+  .header-btn.green:hover{background:#1B5E20;}
+
+  /* ENTRADA WHATSAPP PRO */
+  .wa-entrance{
+    position:fixed; inset:0; z-index:200; background:var(--bg);
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    gap:20px; transition:opacity 1s ease, transform 1s ease; pointer-events:none;
+  }
+  .wa-entrance.hide{opacity:0; transform:scale(1.05); pointer-events:none;}
+  .wa-entrance .bubble{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:20px 20px 20px 4px; padding:20px 28px; max-width:360px;
+    box-shadow:var(--shadow);
+  }
+  .wa-entrance .bubble .header{display:flex; align-items:center; gap:10px; margin-bottom:8px;}
+  .wa-entrance .bubble .header .dot{width:10px; height:10px; border-radius:50%; background:var(--wa);}
+  .wa-entrance .bubble .header span{font-weight:600; font-size:.85rem; color:var(--ink-soft);}
+  .wa-entrance .bubble .tick{color:var(--wa); font-weight:700; text-align:right; font-size:.8rem;}
+
+  /* HERO */
+  .hero{padding:38px 20px 22px; text-align:center; max-width:720px; margin:0 auto;}
+  .hero h1{font-size:2.1rem; line-height:1.15;}
+  .hero p{color:var(--ink-soft); margin-top:10px; font-size:1rem;}
+  .hero-actions{
+    display:flex; gap:12px; justify-content:center; flex-wrap:wrap;
+    margin-top:22px;
+  }
+  .btn-primary{
+    background:var(--blue); color:#fff; border:none;
+    padding:10px 24px; border-radius:999px; font-weight:600; font-size:.9rem;
+    cursor:pointer; transition:.2s; text-decoration:none;
+  }
+  .btn-primary:hover{background:var(--blue-deep);}
+  .btn-primary.red{background:var(--red);}
+  .btn-primary.red:hover{background:#b71c1c;}
+  
+  .route{
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    margin:26px auto 4px; max-width:520px;
+  }
+  .route .node{
+    font-size:.72rem; font-weight:600; color:var(--blue);
+    background:var(--panel); border:1px solid var(--line);
+    padding:5px 11px; border-radius:999px; white-space:nowrap;
+  }
+  .route .node.end{color:var(--amber-ink); background:var(--amber); border-color:transparent;}
+  .route .track{
+    flex:1; height:2px; background:repeating-linear-gradient(90deg, var(--blue) 0 6px, transparent 6px 12px);
+    position:relative; min-width:24px;
+  }
+  .route .dot{
+    position:absolute; top:-3px; width:8px; height:8px; border-radius:50%;
+    background:var(--orange); animation:travel 3.5s linear infinite;
+  }
+  @keyframes travel{0%{left:0%}100%{left:96%}}
+  @media (prefers-reduced-motion:reduce){ .route .dot{animation:none; left:40%;} }
+
+  /* BUSCADOR Y FILTROS */
+  .search-filters{
+    max-width:1100px; margin:0 auto 16px; padding:0 20px;
+    display:flex; flex-wrap:wrap; gap:12px; align-items:center;
+  }
+  .search-filters input, .search-filters select{
+    padding:8px 14px; border-radius:999px; border:1px solid var(--line);
+    background:var(--panel); color:var(--ink); font-size:.85rem; flex:1 1 180px;
+  }
+  .search-filters select{flex:0 1 auto;}
+  .filter-tag{font-size:.7rem; color:var(--ink-soft); display:flex; align-items:center; gap:6px;}
+
+  /* CATEGORÍAS */
+  .cat-nav{
+    display:flex; gap:8px; overflow-x:auto; padding:6px 20px 18px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .cat-chip{
+    flex:none; padding:8px 16px; border-radius:999px; border:1px solid var(--line);
+    background:var(--panel); font-size:.85rem; font-weight:600; cursor:pointer;
+    color:var(--ink-soft); transition:.2s;
+  }
+  .cat-chip.active{background:var(--blue); color:#fff; border-color:var(--blue);}
+
+  /* GRID */
+  main{max-width:1100px; margin:0 auto; padding:0 20px 60px;}
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:16px;
+  }
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column;
+  }
+  .card-img{
+    height:140px; background:linear-gradient(135deg, var(--blue) 0%, var(--blue-deep) 100%);
+    display:flex; align-items:center; justify-content:center; color:#fff; font-size:2rem;
+  }
+  .card-body{padding:14px; display:flex; flex-direction:column; gap:6px; flex:1;}
+  .card-body h3{font-size:1rem;}
+  .card-body .source-tag{
+    font-size:.6rem; font-weight:600; color:var(--blue);
+    background:var(--line); padding:1px 8px; border-radius:999px; display:inline-block; width:fit-content;
+  }
+  .card-body p{margin:0; font-size:.83rem; color:var(--ink-soft); flex:1;}
+  .price-row{display:flex; justify-content:space-between; align-items:baseline; margin-top:4px;}
+  .price{font-weight:700; font-size:1.05rem;}
+  .price small{font-weight:400; color:var(--ink-soft); font-size:.72rem;}
+  .points-cost{font-size:.72rem; color:var(--amber-ink); background:var(--amber); padding:2px 8px; border-radius:999px;}
+  .card-actions{display:flex; gap:6px; padding:0 14px 14px; flex-wrap:wrap;}
+  .btn{
+    flex:1; border:none; border-radius:9px; padding:9px 8px; font-size:.75rem; font-weight:600;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px;
+    text-decoration:none; transition:.2s;
+  }
+  .btn:active{transform:scale(.96);}
+  .btn-wa{background:#25D366; color:#fff;}
+  .btn-tg{background:#0088cc; color:#fff;}
+  .btn-add{background:var(--green-secondary); color:#fff;}
+  .btn-add:active{transform:scale(.97);}
+  .btn-pay{background:var(--orange); color:#fff;}
+  .btn-promo{background:var(--amber); color:#fff;}
+  .btn-promo:active{transform:scale(.97);}
+
+  /* SECCIONES MERCADOS Y LOCALES */
+  .section-title{font-size:1.8rem; text-align:center; margin:50px 0 8px;}
+  .section-sub{text-align:center; color:var(--ink-soft); margin-bottom:24px;}
+  .grid-markets, .grid-entrepreneurs{
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr));
+    gap:16px; margin-bottom:30px;
+  }
+  .card-market, .card-entre{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 14px; text-align:center; transition:.2s; box-shadow:var(--shadow);
+  }
+  .card-market:hover, .card-entre:hover{
+    transform:translateY(-4px); border-color:var(--blue);
+  }
+  .card-market .logo, .card-entre .avatar{font-size:2.5rem; margin-bottom:4px;}
+  .card-entre .avatar{
+    width:60px; height:60px; border-radius:50%; background:var(--blue);
+    margin:0 auto 8px; display:flex; align-items:center; justify-content:center;
+    color:#fff; font-size:1.8rem;
+  }
+  .card-market h4, .card-entre h4{margin:4px 0; font-size:.9rem;}
+  .card-entre .rubro{font-size:.8rem; color:var(--ink-soft);}
+  .card-entre .stars{color:var(--orange); font-size:.85rem;}
+  .card-market .btn-outline, .card-entre .contact-btn{
+    background:transparent; border:1px solid var(--blue); color:var(--blue);
+    padding:6px 12px; border-radius:999px; font-size:.7rem; font-weight:600;
+    cursor:pointer; margin-top:8px; transition:.2s;
+  }
+  .card-market .btn-outline:hover, .card-entre .contact-btn:hover{
+    background:var(--blue); color:#fff;
+  }
+  .card-entre .contact-btn{background:var(--wa); border-color:var(--wa); color:#fff;}
+  .card-entre .contact-btn:hover{filter:brightness(1.1);}
+
+  /* CARRITO */
+  .drawer{
+    position:fixed; top:0; right:0; height:100%; width:min(400px,92vw);
+    background:var(--panel); box-shadow:-10px 0 30px rgba(0,0,0,.2);
+    transform:translateX(100%); transition:transform .3s ease; z-index:100;
+    display:flex; flex-direction:column; padding:18px;
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer h2{font-size:1.2rem; margin-bottom:10px;}
+  .drawer-items{flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:10px;}
+  .drawer-item{display:flex; justify-content:space-between; align-items:center; font-size:.85rem; border-bottom:1px solid var(--line); padding-bottom:8px;}
+  .drawer-item button{background:none;border:none;color:var(--red);font-size:1rem;cursor:pointer;}
+  .drawer-footer{border-top:1px solid var(--line); padding-top:12px; margin-top:8px;}
+  .drawer-footer .calc-row{display:flex; justify-content:space-between; font-size:.85rem; padding:2px 0;}
+  .drawer-footer .calc-row.total{font-weight:700; font-size:1rem; border-top:1px dashed var(--line); padding-top:6px; margin-top:4px;}
+  .overlay{position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:90; display:none;}
+  .overlay.show{display:block;}
+  .empty-note{color:var(--ink-soft); font-size:.85rem; text-align:center; padding:30px 0;}
+
+  /* MODALES: CHECKOUT, MOVERS, PROMOTORES */
+  .modal-generic{
+    position:fixed; top:50%; left:50%; transform:translate(-50%,-50%) scale(0.95);
+    background:var(--panel); max-width:600px; width:94%; border-radius:var(--radius);
+    box-shadow:0 20px 60px rgba(0,0,0,.3); z-index:110; padding:28px 24px;
+    transition:all .25s ease; opacity:0; pointer-events:none; max-height:90vh; overflow-y:auto;
+  }
+  .modal-generic.open{opacity:1; pointer-events:auto; transform:translate(-50%,-50%) scale(1);}
+  .modal-generic h2{font-size:1.4rem; margin-bottom:6px;}
+  .modal-generic .sub{color:var(--ink-soft); font-size:.9rem; margin-bottom:18px;}
+  .modal-generic .close-btn{
+    background:transparent; border:1px solid var(--line); color:var(--ink-soft);
+    padding:8px 16px; border-radius:9px; cursor:pointer; margin-top:10px;
+  }
+
+  /* Estilos para Movers y Promotores dentro de modales */
+  .mover-card, .promo-card{
+    background:var(--bg); border:1px solid var(--line); border-radius:var(--radius);
+    padding:12px 16px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;
+  }
+  .mover-card .info, .promo-card .info{flex:1;}
+  .mover-card .info h4{margin:0; font-size:.95rem;}
+  .mover-card .info p{margin:2px 0; font-size:.8rem; color:var(--ink-soft);}
+  .mover-card .stars{color:var(--orange);}
+  .btn-sm{
+    padding:4px 12px; border-radius:999px; border:none; font-size:.7rem; font-weight:600;
+    cursor:pointer; transition:.2s;
+  }
+  .btn-sm.green{background:var(--green-secondary); color:#fff;}
+  .btn-sm.green:hover{filter:brightness(1.1);}
+  .btn-sm.blue{background:var(--blue); color:#fff;}
+  .btn-sm.blue:hover{filter:brightness(1.1);}
+  .btn-sm.orange{background:var(--orange); color:#fff;}
+  .btn-sm.orange:hover{filter:brightness(1.1);}
+  .btn-sm.red{background:var(--red); color:#fff;}
+  .btn-sm.red:hover{filter:brightness(1.1);}
+
+  /* Formularios dentro de modales */
+  .modal-generic label{display:block; font-weight:600; font-size:.85rem; margin-top:12px;}
+  .modal-generic input, .modal-generic select, .modal-generic textarea{
+    width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:8px;
+    background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:.9rem;
+    margin-top:4px;
+  }
+  .modal-generic .btn-group{display:flex; gap:10px; margin-top:16px; justify-content:flex-end;}
+
+  footer{text-align:center; padding:30px 20px; color:var(--ink-soft); font-size:.8rem; border-top:1px solid var(--line); margin-top:20px;}
+  .footer-links{display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:10px;}
+  .footer-links button{background:none; border:none; color:var(--blue); font-weight:600; cursor:pointer; font-size:.8rem;}
+  .footer-links button:hover{text-decoration:underline;}
+
+  /* VERSIÓN SIMPLIFICADA (WhatsApp/Telegram) */
+  html.origin-whatsapp .hero h1{font-size:1.5rem;}
+  html.origin-whatsapp .hero p{font-size:.85rem;}
+  html.origin-whatsapp .grid-markets,
+  html.origin-whatsapp .grid-entrepreneurs,
+  html.origin-whatsapp .section-title,
+  html.origin-whatsapp .section-sub{display:none;}
+  html.origin-whatsapp .card-actions .btn-tg{display:none;}
+  html.origin-whatsapp .card-actions .btn-wa{flex:2;}
+  html.origin-whatsapp .brand-tag{display:none;}
+
+  html.origin-telegram .hero h1{font-size:1.5rem;}
+  html.origin-telegram .hero p{font-size:.85rem;}
+  html.origin-telegram .grid-markets,
+  html.origin-telegram .grid-entrepreneurs,
+  html.origin-telegram .section-title,
+  html.origin-telegram .section-sub{display:none;}
+  html.origin-telegram .card-actions .btn-wa{display:none;}
+  html.origin-telegram .card-actions .btn-tg{flex:2;}
+  html.origin-telegram .brand-tag{display:none;}
+  .card-img img{width:100%;height:100%;object-fit:cover;display:block;}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+
+<!-- ENTRADA WHATSAPP PRO -->
+<div class="wa-entrance" id="waEntrance" style="display:none;">
+  <div class="bubble">
+    <div class="header"><span class="dot"></span><span>MOAShop</span></div>
+    <p>📩 <strong>Catálogo unificado</strong><br>Cargando tu experiencia...</p>
+    <div class="tick">✔✔ Conectado</div>
+  </div>
+</div>
+
+<!-- HEADER (con botones de Movers y Promotores) -->
+<header>
+  <div class="brand">
+    <div class="brand-mark">M</div>
+    <div>
+      <div class="brand-name">MOAShop</div>
+      <div class="brand-tag"><span>De Moa al mundo</span> <span>Ecosistema Completo</span></div>
+    </div>
+  </div>
+  <div class="head-actions">
+    <div class="location-selector">
+      <span>📍</span>
+      <select id="locationSelect">
+        <option value="cuba">🇨🇺 Cuba</option>
+        <option value="extranjero" selected>🌍 Extranjero</option>
+      </select>
+    </div>
+    <button class="header-btn green" id="openMoversModal">🛵 Movers</button>
+    <button class="header-btn" id="openPromotersModal">📣 Promotores</button>
+    <div class="points-pill">
+      🪙 <span id="pointsDisplay">0</span> Nb
+      <span class="level-badge" id="levelBadge">🥉 Bronce</span>
+    </div>
+    <button class="icon-btn" id="themeToggle" title="Cambiar tema">☀️</button>
+    <button class="icon-btn" id="cartToggle" title="Ver pedido">🛒</button>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Todo lo que necesitas, cerca de casa.</h1>
+  <p>Catálogo abierto con precios transparentes + Comisión Inteligente (1%). Gestionado desde Moa, Holguín — con Movers y Promotores.</p>
+  <div class="hero-actions">
+    <button class="btn-primary" id="openEncargo">🔍 Buscar por mí</button>
+  </div>
+  <div class="route">
+    <span class="node">Moa</span>
+    <span class="track"><span class="dot"></span></span>
+    <span class="node end">El mundo</span>
+  </div>
+</section>
+
+<!-- BUSCADOR Y FILTROS -->
+<div class="search-filters">
+  <input type="text" id="searchInput" placeholder="🔎 Buscar productos...">
+  <select id="filterSource">
+    <option value="todos">Todos los proveedores</option>
+    <option value="Supermarket23">Supermarket23</option>
+    <option value="Katapulk">Katapulk</option>
+    <option value="Por confirmar">Proveedor por confirmar</option>
+    <option value="⭐ Propio">Propio</option>
+  </select>
+  <select id="filterPrice">
+    <option value="todos">Cualquier precio</option>
+    <option value="0-20">Hasta $20 USD</option>
+    <option value="20-50">$20 - $50 USD</option>
+    <option value="50+">Más de $50 USD</option>
+  </select>
+  <span class="filter-tag" id="resultsCount">0 productos</span>
+</div>
+
+<!-- CATEGORÍAS -->
+<nav class="cat-nav" id="catNav"></nav>
+
+<!-- GRID DE PRODUCTOS -->
+<main>
+  <div class="grid" id="grid"></div>
+
+  <!-- MERCADOS (actualizado sin "Aliados") -->
+  <h2 class="section-title">🏪 Mercados</h2>
+  <p class="section-sub">Compra directo en las tiendas oficiales o pide a través de MOAShop.</p>
+  <div class="grid-markets" id="marketGrid"></div>
+
+  <!-- MARKETS  -->
+  <h2 class="section-title">🤝 Markets </h2>
+  <p class="section-sub">Emprendedores de Moa y Holguín que confían en nosotros. ¡Apóyalos!</p>
+  <div class="grid-entrepreneurs" id="entreGrid"></div>
+</main>
+
+<footer>
+  MOAShop · Ecosistema comercial nacido en Moa, Holguín, Cuba · Dropshipping con Movers y Promotores
+  <div class="footer-links">
+    <button id="openMoversModalFooter">🛵 Movers</button>
+    <button id="openPromotersModalFooter">📣 Promotores</button>
+  </div>
+</footer>
+
+<!-- CARRITO -->
+<div class="overlay" id="overlayCart"></div>
+<aside class="drawer" id="drawer">
+  <h2>Tu pedido</h2>
+  <div class="drawer-items" id="drawerItems"></div>
+  <div class="drawer-footer" id="drawerFooter">
+    <div id="priceBreakdown" style="margin-bottom:8px;"></div>
+    <p style="font-size:.75rem;color:var(--ink-soft);margin:0 0 10px;">El pedido se guarda en tu dispositivo.</p>
+    <button class="btn btn-wa" style="width:100%;margin-bottom:6px;" id="sendWA">Enviar por WhatsApp</button>
+    <button class="btn btn-tg" style="width:100%;margin-bottom:6px;" id="sendTG">Enviar por Telegram</button>
+    <button class="btn btn-pay" style="width:100%;" id="checkoutBtn">💳 Proceder al pago</button>
+    <button class="btn btn-add" style="width:100%;margin-top:6px;" id="publishOrderBtn">📢 Publicar pedido para Movers</button>
+  </div>
+</aside>
+
+<!-- MODAL CHECKOUT -->
+<div class="overlay" id="overlayCheckout"></div>
+<div class="modal-generic" id="modalCheckout">
+  <h2>💳 Selecciona tu método de pago</h2>
+  <div class="sub" id="checkoutSub">El pago se adapta a tu ubicación y al producto.</div>
+  <div id="paymentOptions"></div>
+  <button class="close-btn" id="closeCheckout">Cancelar</button>
+</div>
+
+<!-- MODAL MOVERS -->
+<div class="overlay" id="overlayMovers"></div>
+<div class="modal-generic" id="modalMovers">
+  <h2>🛵 Movers — Guías y Repartidores</h2>
+  <div class="sub">Regístrate como Mover, toma pedidos y gana dinero.</div>
+  <div id="moversContent">
+    <!-- Pestañas simples -->
+    <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+      <button class="btn-sm blue" id="moverTabRegister">📝 Registro</button>
+      <button class="btn-sm blue" id="moverTabOrders">📦 Pedidos disponibles</button>
+      <button class="btn-sm blue" id="moverTabMyOrders">📋 Mis pedidos</button>
+      <button class="btn-sm blue" id="moverTabRanking">🏆 Ranking</button>
+    </div>
+    <div id="moverPanels">
+      <!-- Registro -->
+      <div id="moverRegisterPanel">
+        <p>Completa tus datos para ser Mover:</p>
+        <label>Nombre completo</label><input type="text" id="moverName" placeholder="Ej. Juan Pérez">
+        <label>Teléfono (WhatsApp)</label><input type="text" id="moverPhone" placeholder="Ej. 53 5XXX-XXXX">
+        <label>Zona de cobertura</label><select id="moverZone"><option value="Moa">Moa</option><option value="Holguín">Holguín</option><option value="Ambos">Ambos</option></select>
+        <button class="btn-sm green" id="moverRegisterBtn" style="margin-top:12px;">✅ Registrarme como Mover</button>
+        <div id="moverRegisterMsg" style="margin-top:8px;font-size:.85rem;color:var(--green-secondary);"></div>
+      </div>
+      <!-- Pedidos disponibles -->
+      <div id="moverOrdersPanel" style="display:none;">
+        <p>Pedidos que necesitan reparto:</p>
+        <div id="availableOrdersList"></div>
+      </div>
+      <!-- Mis pedidos -->
+      <div id="moverMyOrdersPanel" style="display:none;">
+        <p>Pedidos que has tomado:</p>
+        <div id="myOrdersList"></div>
+      </div>
+      <!-- Ranking -->
+      <div id="moverRankingPanel" style="display:none;">
+        <p>Ranking de Movers por evaluación:</p>
+        <div id="rankingList"></div>
+      </div>
+    </div>
+  </div>
+  <button class="close-btn" id="closeMovers">Cerrar</button>
+</div>
+
+<!-- MODAL PROMOTORES -->
+<div class="overlay" id="overlayPromoters"></div>
+<div class="modal-generic" id="modalPromoters">
+  <h2>📣 Promotores — Crea tu tienda</h2>
+  <div class="sub">Selecciona productos para promocionar y gana comisión.</div>
+  <div id="promotersContent">
+    <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+      <button class="btn-sm blue" id="promoterTabMyStore">🏪 Mi tienda</button>
+      <button class="btn-sm blue" id="promoterTabAdd">➕ Añadir productos</button>
+      <button class="btn-sm blue" id="promoterTabEarnings">💰 Ganancias</button>
+    </div>
+    <div id="promoterPanels">
+      <!-- Mi tienda -->
+      <div id="promoterStorePanel">
+        <p>Productos que promocionas:</p>
+        <div id="promoterStoreList"></div>
+        <p style="font-size:.85rem;color:var(--ink-soft);margin-top:12px;">Comparte tu enlace: <span id="promoterLink" style="font-weight:600;color:var(--blue);"></span></p>
+      </div>
+      <!-- Añadir productos -->
+      <div id="promoterAddPanel" style="display:none;">
+        <p>Selecciona productos para agregar a tu tienda:</p>
+        <div id="promoterAddList"></div>
+      </div>
+      <!-- Ganancias -->
+      <div id="promoterEarningsPanel" style="display:none;">
+        <p>Tus ganancias acumuladas:</p>
+        <div id="promoterEarningsList"></div>
+      </div>
+    </div>
+  </div>
+  <button class="close-btn" id="closePromoters">Cerrar</button>
+</div>
+
+<!-- MODAL ENCARGOS -->
+<div class="overlay" id="overlayEncargo"></div>
+<div class="modal-generic" id="modalEncargo">
+  <h2>🔍 Buscar por mí</h2>
+  <p>¿No ves lo que necesitas? Cuéntanos qué buscas y te ayudamos a conseguirlo.</p>
+  <form id="encargoForm">
+    <label>Producto</label><input type="text" id="encProducto" placeholder="Ej. Bicicleta eléctrica..." required>
+    <label>Cantidad</label><input type="number" id="encCantidad" value="1" min="1">
+    <label>Presupuesto (USD)</label><input type="text" id="encPresupuesto" placeholder="Flexible">
+    <label>Notas</label><textarea id="encNotas" rows="3"></textarea>
+    <div class="btn-group">
+      <button type="button" class="close-btn" id="closeEncargo">Cancelar</button>
+      <button type="submit" class="btn btn-wa" style="flex:0 1 auto; padding:8px 20px;">WhatsApp</button>
+      <button type="submit" class="btn btn-tg" style="flex:0 1 auto; padding:8px 20px;">Telegram</button>
+    </div>
+  </form>
+</div>
+
+<script>
+// ================================================================
+//  CONFIGURACIÓN
+// ================================================================
+const WHATSAPP_NUMBER = "5358601299";
+const TELEGRAM_USERNAME = "MOAVENTAS";
+// Catálogo real (Google Sheets + Apps Script). Pegar aquí la URL /exec
+// cuando Marcos despliegue el Apps Script. Vacío = productos de ejemplo.
+// También se puede probar con ?catalogo=URL_EXEC en la dirección.
+const CATALOGO_URL = new URLSearchParams(location.search).get("catalogo") || "";
+// CAMBIADO: 8% → 1%
+const COMMISSION_RATE = 0.01;  // 1% definitivo (confirmado por Marcos el 18 dic 2026)
+const SHIPPING_COST_PER_KG_LOCAL = 1.50;
+const SHIPPING_COST_PER_KG_IMPORT = 3.00;
+const PROMOTER_COMMISSION = 0.05; // 5% para el promotor
+
+// Tasa informal USD->CUP (elTOQUE vía Cuba USD Rate API, verificada 9 dic 2026): 1 USD = 970 CUP.
+// Para actualizar los precios CUP a mano, cambia SOLO este número.
+// La función actualizarTasaAutomatica() (más abajo) intenta leer la tasa
+// actual de la API y, si lo logra, actualiza los precios sola.
+let TASA_CUP = 970;
+
+// ================================================================
+//  DATOS: PRODUCTOS
+// ================================================================
+let PRODUCTS = [
+  { id: "p1", cat: "necesidad", source: "Supermarket23", name: "Combo canasta básica",
+    desc: "Asegura tu despensa con arroz, aceite y productos de aseo. Todo en un solo pedido.",
+    priceUsd: 35, points: 350, icon: "🛒", weight: 5, origin: "local" },
+  { id: "p2", cat: "necesidad", source: "Supermarket23", name: "Combo Familiar",
+    desc: "Carne de res, pollo, viandas y vegetales. Ideal para la familia.",
+    priceUsd: 45, points: 450, icon: "🥩", weight: 6, origin: "local" },
+  { id: "p3", cat: "necesidad", source: "Katapulk", name: "Kit de aseo familiar",
+    desc: "Mantén tu hogar limpio y con buena higiene. Incluye jabón, pasta dental y detergente.",
+    priceUsd: 18, points: 180, icon: "🧼", weight: 1.5, origin: "local" },
+  { id: "p4", cat: "hogar", source: "Katapulk", name: "Set de Limpieza",
+    desc: "Detergente, cloro, desinfectante y bolsas de basura.",
+    priceUsd: 22, points: 220, icon: "🧹", weight: 2, origin: "local" },
+  { id: "p5", cat: "tecnologia", source: "Por confirmar", name: "Cargador Rápido USB-C",
+    desc: "Carga tu teléfono en 30 minutos. 20W, entrada doble.",
+    priceUsd: 12, points: 120, icon: "🔌", weight: 0.2, origin: "importado" },
+  { id: "p6", cat: "tecnologia", source: "Por confirmar", name: "Batería Externa 20000mAh",
+    desc: "Nunca te quedes sin batería. Carga tu teléfono hasta 5 veces.",
+    priceUsd: 25, points: 250, icon: "🔋", weight: 0.5, origin: "importado" },
+  { id: "p7", cat: "ropa", source: "⭐ Propio", name: "Camiseta MOAShop",
+    desc: "Edición limitada. Algodón suave, luce tu tienda favorita.",
+    priceUsd: 9, points: 90, icon: "👕", weight: 0.3, origin: "local" },
+  { id: "p8", cat: "otros", source: "⭐ Propio", name: "Encargo personalizado",
+    desc: "¿No encuentras lo que buscas? Escríbenos y lo gestionamos por ti.",
+    priceUsd: 0, points: 0, icon: "📦", weight: 0, origin: "local" }
+];
+
+// Precios CUP calculados desde TASA_CUP (no editar a mano por producto).
+PRODUCTS.forEach(p => { p.priceCup = Math.round(p.priceUsd * TASA_CUP); });
+// --- Tasa automática (9 dic 2026) ---
+// Intenta leer la tasa informal actual de la API Cuba USD Rate
+// (https://cubausdrateapi.5-l.cc/api/v1/dolar, datos de elTOQUE).
+// NOTA: esa API hoy NO envía cabeceras CORS, así que la lectura directa
+// desde el navegador normalmente falla y se usa TASA_CUP (970). Si la API
+// habilita CORS o la página se sirve desde un servidor, la tasa se
+// actualiza sola y la última buena queda guardada en localStorage.
+(function actualizarTasaAutomatica() {
+  try {
+    var guardada = parseFloat(localStorage.getItem("norbelio_tasa_cup") || "");
+    if (guardada > 100 && guardada < 2000) {
+      TASA_CUP = Math.round(guardada);
+      PRODUCTS.forEach(p => { p.priceCup = Math.round(p.priceUsd * TASA_CUP); });
+    }
+  } catch (e) {}
+  try {
+    fetch("https://cubausdrateapi.5-l.cc/api/v1/dolar")
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var tasa = d && d.data && d.data.informal && d.data.informal.usd_to_cup;
+        if (tasa > 100 && tasa < 2000 && Math.round(tasa) !== TASA_CUP) {
+          TASA_CUP = Math.round(tasa);
+          try { localStorage.setItem("norbelio_tasa_cup", String(TASA_CUP)); } catch (e2) {}
+          PRODUCTS.forEach(p => { p.priceCup = Math.round(p.priceUsd * TASA_CUP); });
+          if (typeof renderGrid === "function") renderGrid();
+        }
+      })
+      .catch(function () { /* sin conexión o sin CORS: se queda TASA_CUP */ });
+  } catch (e) {}
+})();
+
+
+const CATEGORIES = [
+  { id: "todos", label: "Todos" },
+  { id: "necesidad", label: "Necesidad básica" },
+  { id: "tecnologia", label: "Tecnología" },
+  { id: "ropa", label: "Ropa" },
+  { id: "hogar", label: "Hogar" },
+  { id: "otros", label: "Encargos" }
+];
+
+// ================================================================
+//  NUEVO ARRAY MARKETS (actualizado con todas las plataformas)
+// ================================================================
+const MARKETS = [
+  // === PROVEEDORES CON ENVÍO DIRECTO A CUBA ===
+  { name: "Supermarket23", url: "https://supermarket23.com", icon: "🛍️" },
+  { name: "Katapulk", url: "https://katapulk.com", icon: "🍖" },
+  { name: "Pelegrin Grocery", url: "https://pelegrin-grocery.com", icon: "🥫" }, // por verificar
+  { name: "Envios CubAmerica", url: "https://www.envioscubamerica.com", icon: "✈️" },
+  { name: "Acubamos Store", url: "https://acubamos.com", icon: "📦" },
+  { name: "Jalao", url: "https://jalao.cuba", icon: "🌐" }, // dominio por verificar
+  { name: "Cubamax", url: "https://cubamax.com", icon: "📦" },
+  { name: "Cubakilos", url: "https://cubakilos.com", icon: "📦" },
+  { name: "BizneCubano", url: "https://biznecubano.com", icon: "🛒" },
+  { name: "Cuballama", url: "https://cuballama.com", icon: "📦" },
+
+  // === AGENCIAS DE ENVÍO (pedir por WhatsApp, enlace oficial por verificar) ===
+  { name: "Gran Azul", url: "https://wa.me/5358601299?text=Hola%20MOAShop%2C%20quiero%20pedir%20por%20Gran%20Azul", icon: "🚢" },
+  { name: "Aeroenvío", url: "https://wa.me/5358601299?text=Hola%20MOAShop%2C%20quiero%20pedir%20por%20Aeroenv%C3%ADo", icon: "✈️" },
+  { name: "ShipW", url: "https://wa.me/5358601299?text=Hola%20MOAShop%2C%20quiero%20pedir%20por%20ShipW", icon: "🚢" },
+  { name: "Panavana", url: "https://wa.me/5358601299?text=Hola%20MOAShop%2C%20quiero%20pedir%20por%20Panavana", icon: "📦" },
+  { name: "DimeCuba", url: "https://wa.me/5358601299?text=Hola%20MOAShop%2C%20quiero%20pedir%20por%20DimeCuba", icon: "📦" },
+  { name: "MallHabana", url: "https://wa.me/5358601299?text=Hola%20MOAShop%2C%20quiero%20pedir%20por%20MallHabana", icon: "🛒" },
+  { name: "La Jabalina", url: "https://wa.me/5358601299?text=Hola%20MOAShop%2C%20quiero%20pedir%20por%20La%20Jabalina", icon: "📦" },
+
+  // === TIENDAS EXTERNAS (compra por encargo, mín. $30 USD) ===
+  { name: "SHEIN", url: "https://www.shein.com", icon: "👗" },
+  { name: "Temu", url: "https://www.temu.com", icon: "🛍️" },
+  { name: "Amazon", url: "https://www.amazon.com", icon: "📦" },
+  { name: "eBay", url: "https://www.ebay.com", icon: "🔨" },
+  { name: "Walmart", url: "https://www.walmart.com", icon: "🛒" },
+  { name: "AliExpress", url: "https://aliexpress.com", icon: "🌍" },
+  { name: "CJ Dropshipping", url: "https://cjdropshipping.com", icon: "🌍" } // catálogo; envío directo a Cuba no
+];
+
+const ENTREPRENEURS = [
+  { name: "Juan Pérez", rubro: "✂️ Barbería (ejemplo)", stars: 4.9, contact: "5358601299", icon: "💈" },
+  { name: "María García", rubro: "🍔 Comida Rápida (ejemplo)", stars: 4.7, contact: "5358601299", icon: "🍔" },
+  { name: "Carlos López", rubro: "🔧 Reparación PC (ejemplo)", stars: 4.8, contact: "5358601299", icon: "💻" },
+  { name: "Ana Martínez", rubro: "👗 Moda y Accesorios (ejemplo)", stars: 4.6, contact: "5358601299", icon: "👗" }
+];
+
+// ================================================================
+//  LOCALSTORAGE
+// ================================================================
+const LS_THEME = "moashop_theme";
+const LS_CART = "moashop_pedido";
+const LS_POINTS = "norbelio_points";
+const LS_LOCATION = "moashop_location";
+const LS_MOVERS = "moashop_movers";
+const LS_ORDERS = "moashop_orders";
+const LS_PROMOTERS = "moashop_promoters";
+const LS_PROMOTER_STORE = "moashop_promoter_store";
+
+function loadCart() {
+  try { return JSON.parse(localStorage.getItem(LS_CART)) || []; } catch(e) { return []; }
+}
+function saveCart(cart) { localStorage.setItem(LS_CART, JSON.stringify(cart)); }
+
+function loadPoints() {
+  // Clave única: norbelio_points. Migra una sola vez los puntos guardados
+  // con las claves viejas (mn_puntos_remesas, moashop_puntos).
+  const actual = localStorage.getItem("norbelio_points");
+  if (actual !== null && !isNaN(parseInt(actual))) return parseInt(actual);
+  for (const vieja of ["mn_puntos_remesas", "moashop_puntos"]) {
+    const v = localStorage.getItem(vieja);
+    if (v !== null && !isNaN(parseInt(v))) {
+      localStorage.setItem("norbelio_points", String(parseInt(v)));
+      localStorage.removeItem(vieja);
+      return parseInt(v);
+    }
+  }
+  return 0;
+}
+function savePoints(v) { localStorage.setItem(LS_POINTS, String(v)); }
+
+function loadLocation() { return localStorage.getItem(LS_LOCATION) || "extranjero"; }
+function saveLocation(l) { localStorage.setItem(LS_LOCATION, l); }
+
+// MOVERS
+function loadMovers() {
+  try { return JSON.parse(localStorage.getItem(LS_MOVERS)) || []; } catch(e) { return []; }
+}
+function saveMovers(m) { localStorage.setItem(LS_MOVERS, JSON.stringify(m)); }
+
+// Órdenes publicadas para Movers
+function loadOrders() {
+  try { return JSON.parse(localStorage.getItem(LS_ORDERS)) || []; } catch(e) { return []; }
+}
+function saveOrders(o) { localStorage.setItem(LS_ORDERS, JSON.stringify(o)); }
+
+// PROMOTORES: lista de productos seleccionados con comisión
+function loadPromoterStore() {
+  try { return JSON.parse(localStorage.getItem(LS_PROMOTER_STORE)) || []; } catch(e) { return []; }
+}
+function savePromoterStore(s) { localStorage.setItem(LS_PROMOTER_STORE, JSON.stringify(s)); }
+
+// ================================================================
+//  TEMA Y UBICACIÓN
+// ================================================================
+function applyTheme(theme) {
+  document.documentElement.classList.toggle("dark", theme === "dark");
+  document.getElementById("themeToggle").textContent = theme === "dark" ? "🌙" : "☀️";
+}
+(function initTheme() {
+  const saved = localStorage.getItem(LS_THEME) || "light";
+  applyTheme(saved);
+})();
+document.getElementById("themeToggle").addEventListener("click", () => {
+  const isDark = document.documentElement.classList.contains("dark");
+  const next = isDark ? "light" : "dark";
+  localStorage.setItem(LS_THEME, next);
+  applyTheme(next);
+});
+
+const locationSelect = document.getElementById("locationSelect");
+locationSelect.value = loadLocation();
+locationSelect.addEventListener("change", () => {
+  saveLocation(locationSelect.value);
+  if (document.getElementById("modalCheckout").classList.contains("open")) {
+    renderPaymentOptions();
+  }
+});
+
+// ================================================================
+//  ENTRADA WHATSAPP PRO
+// ================================================================
+(function detectOrigin() {
+  const ua = navigator.userAgent || '';
+  const isWhatsApp = ua.includes('WhatsApp') || ua.includes('WA');
+  const isTelegram = ua.includes('Telegram') || ua.includes('TelegramBot');
+  const params = new URLSearchParams(window.location.search);
+  const srcParam = params.get('src');
+  let origin = 'web';
+  if (srcParam === 'wa' || isWhatsApp) origin = 'whatsapp';
+  else if (srcParam === 'tg' || isTelegram) origin = 'telegram';
+  localStorage.setItem('moashop_origin', origin);
+  const html = document.documentElement;
+  html.classList.add('origin-' + origin);
+
+  const entrance = document.getElementById('waEntrance');
+  if (origin === 'whatsapp' || origin === 'telegram') {
+    const label = origin === 'whatsapp' ? 'WhatsApp Business' : 'Telegram';
+    const color = origin === 'whatsapp' ? 'var(--wa)' : 'var(--tg)';
+    html.style.setProperty('--blue', color);
+    html.style.setProperty('--blue-deep', origin === 'whatsapp' ? '#128C7E' : '#006699');
+    entrance.querySelector('.bubble .header span').textContent = 'MOAShop · ' + label;
+    entrance.querySelector('.bubble p').innerHTML = '📩 <strong>Catálogo unificado</strong><br>Desde ' + label + ', tu tienda al instante.';
+    entrance.style.display = 'flex';
+    setTimeout(() => entrance.classList.add('hide'), 1600);
+    setTimeout(() => entrance.style.display = 'none', 2600);
+  } else {
+    entrance.style.display = 'none';
+  }
+})();
+
+// ================================================================
+//  RENDER: CATEGORÍAS, FILTROS, GRID
+// ================================================================
+let activeCat = "todos";
+const catNav = document.getElementById("catNav");
+CATEGORIES.forEach(c => {
+  const chip = document.createElement("button");
+  chip.className = "cat-chip" + (c.id === "todos" ? " active" : "");
+  chip.textContent = c.label;
+  chip.dataset.cat = c.id;
+  chip.addEventListener("click", () => {
+    activeCat = c.id;
+    document.querySelectorAll(".cat-chip").forEach(el => el.classList.remove("active"));
+    chip.classList.add("active");
+    renderGrid();
+  });
+  catNav.appendChild(chip);
+});
+
+
+// ================================================================
+//  CATÁLOGO REAL: Google Sheets + Apps Script (19 dic 2026)
+//  Si CATALOGO_URL tiene la URL /exec, los productos de la hoja
+//  reemplazan los de ejemplo. Si falla, la tienda sigue igual.
+// ================================================================
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function cargarCatalogo(){
+  if(!CATALOGO_URL) return;
+  fetch(CATALOGO_URL).then(function(r){return r.json();}).then(function(d){
+    var lista=(d&&d.productos)||[];
+    if(!lista.length) return;
+    PRODUCTS=lista.map(function(p,i){
+      var cat=String(p.categoria||"otros").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+      if(["necesidad","hogar","tecnologia","ropa","otros"].indexOf(cat)<0) cat="otros";
+      var usd=parseFloat(p.precio_usd)||0;
+      var cup=parseFloat(p.precio_cup)||Math.round(usd*TASA_CUP);
+      var img=String(p.imagen_url||"").trim();
+      if(!/^https:\/\//.test(img)) img="";
+      var desc=String(p.descripcion||"");
+      if(p.vendedor_zona) desc+=(desc?" · ":"")+"📍 "+p.vendedor_zona;
+      if(p.metodos_pago) desc+=" · 💳 "+p.metodos_pago;
+      return {id:String(p.id||("cat"+i)),cat:cat,
+        source:String(p.vendedor_nombre||p.procedencia||"MOAShop"),
+        name:String(p.titulo||"Producto"),desc:desc,
+        priceUsd:usd,priceCup:cup,points:parseFloat(p.puntos)||0,
+        icon:"📦",image:img,weight:parseFloat(p.peso_kg)||0,
+        origin:/import/i.test(String(p.procedencia||""))?"importado":"local",
+        whatsapp:String(p.vendedor_whatsapp||"").replace(/\D/g,"")};
+    });
+    renderGrid();
+  }).catch(function(){/* sin catálogo: quedan los de ejemplo */});
+}
+
+const searchInput = document.getElementById("searchInput");
+const filterSource = document.getElementById("filterSource");
+const filterPrice = document.getElementById("filterPrice");
+const resultsCount = document.getElementById("resultsCount");
+
+function getFilteredProducts() {
+  let list = activeCat === "todos" ? PRODUCTS : PRODUCTS.filter(p => p.cat === activeCat);
+  const query = searchInput.value.toLowerCase().trim();
+  if (query) list = list.filter(p => p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query));
+  const source = filterSource.value;
+  if (source !== "todos") list = list.filter(p => p.source === source);
+  const priceRange = filterPrice.value;
+  if (priceRange === "0-20") list = list.filter(p => p.priceUsd > 0 && p.priceUsd <= 20);
+  else if (priceRange === "20-50") list = list.filter(p => p.priceUsd > 20 && p.priceUsd <= 50);
+  else if (priceRange === "50+") list = list.filter(p => p.priceUsd > 50);
+  return list;
+}
+
+searchInput.addEventListener('input', renderGrid);
+filterSource.addEventListener('change', renderGrid);
+filterPrice.addEventListener('change', renderGrid);
+
+const grid = document.getElementById("grid");
+function renderGrid() {
+  const list = getFilteredProducts();
+  resultsCount.textContent = list.length + ' productos';
+  grid.innerHTML = "";
+  list.forEach(p => {
+    const card = document.createElement("div");
+    card.className = "card";
+    const srcTag = p.source ? `<span class="source-tag">🏪 ${esc(p.source)}</span>` : '';
+    const priceBlock = p.priceUsd > 0
+      ? `<div class="price-row">
+           <span class="price">$${p.priceUsd} <small>USD · ${p.priceCup} CUP</small></span>
+           ${p.points > 0 ? `<span class="points-cost">${p.points} pts</span>` : ""}
+         </div>`
+      : `<div class="price-row"><span class="price" style="font-size:.85rem;">Consultar precio</span></div>`;
+    const metaInfo = p.weight ? `⚖️ ${p.weight} kg` : '';
+    const originInfo = p.origin === 'importado' ? '🌎 Importado' : '🇨🇺 Local';
+    card.innerHTML = `
+      <div class="card-img">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">` : esc(p.icon || "📦")}</div>
+      <div class="card-body">
+        <h3>${esc(p.name)}</h3>
+        ${srcTag}
+        <p>${esc(p.desc)}</p>
+        ${priceBlock}
+        <div style="font-size:.6rem;color:var(--ink-soft);">${metaInfo} ${originInfo}</div>
+      </div>
+      <div class="card-actions">
+        <a class="btn btn-wa" href="${waLink(p)}" target="_blank">WhatsApp</a>
+        <a class="btn btn-tg" href="${tgLink(p)}" target="_blank">Telegram</a>
+        <button class="btn btn-add" data-id="${p.id}">+ Agregar</button>
+        <button class="btn btn-promo" data-id="${p.id}" title="Promocionar este producto">📣</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll(".btn-add").forEach(btn => {
+    btn.addEventListener("click", () => addToCart(btn.dataset.id));
+  });
+  grid.querySelectorAll(".btn-promo").forEach(btn => {
+    btn.addEventListener("click", () => addToPromoterStore(btn.dataset.id));
+  });
+}
+
+function waLink(p) {
+  const msg = encodeURIComponent(`Hola MOAShop, quiero consultar sobre: ${p.name}`);
+  return `https://wa.me/${p.whatsapp || WHATSAPP_NUMBER}?text=${msg}`;
+}
+function tgLink(p) {
+  const msg = encodeURIComponent(`Hola MOAShop, quiero consultar sobre: ${p.name}`);
+  return `https://t.me/${TELEGRAM_USERNAME}?text=${msg}`;
+}
+
+// ================================================================
+//  MERCADOS (actualizado con el nuevo array MARKETS)
+// ================================================================
+const marketGrid = document.getElementById("marketGrid");
+MARKETS.forEach(m => {
+  const card = document.createElement("div");
+  card.className = "card-market";
+  card.innerHTML = `
+    <div class="logo">${m.icon}</div>
+    <h4>${m.name}</h4>
+    <a href="${m.url}" target="_blank" rel="noopener" class="btn-outline">Visitar Tienda</a>
+  `;
+  marketGrid.appendChild(card);
+});
+
+const entreGrid = document.getElementById("entreGrid");
+ENTREPRENEURS.forEach(e => {
+  const card = document.createElement("div");
+  card.className = "card-entre";
+  card.innerHTML = `
+    <div class="avatar">${e.icon}</div>
+    <h4>${e.name}</h4>
+    <div class="rubro">${e.rubro}</div>
+    <div class="stars">⭐ ${e.stars}</div>
+    <button class="contact-btn" data-contact="${e.contact}">📲 Contactar</button>
+  `;
+  entreGrid.appendChild(card);
+});
+entreGrid.addEventListener("click", (e) => {
+  const btn = e.target.closest(".contact-btn");
+  if (btn) {
+    window.open(`https://wa.me/${btn.dataset.contact}?text=Hola!%20Vi%20tu%20perfil%20en%20MOAShop.`, "_blank");
+  }
+});
+
+// ================================================================
+//  CARRITO (sin cambios, solo se usa el COMMISSION_RATE actualizado)
+// ================================================================
+function addToCart(id) {
+  const product = PRODUCTS.find(p => p.id === id);
+  if (!product) return;
+  const cart = loadCart();
+  const existing = cart.find(i => i.id === id);
+  if (existing) { existing.qty += 1; } else { cart.push({ ...product, qty: 1 }); }
+  saveCart(cart);
+  // NorbelioCoin: añadir al carrito NO da puntos (la regla vieja de +2 se
+  // eliminó por ser farmeable; los puntos se ganan según la tabla única).
+  renderPoints();
+  renderDrawer();
+  openDrawer();
+}
+
+function renderDrawer() {
+  const cart = loadCart();
+  const container = document.getElementById("drawerItems");
+  container.innerHTML = "";
+  if (cart.length === 0) {
+    container.innerHTML = `<div class="empty-note">Tu pedido está vacío.</div>`;
+    document.getElementById("priceBreakdown").innerHTML = "";
+    return;
+  }
+  cart.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "drawer-item";
+    row.innerHTML = `
+      <span>${item.icon} ${item.name} × ${item.qty}</span>
+      <button data-id="${item.id}">✕</button>
+    `;
+    container.appendChild(row);
+  });
+  container.querySelectorAll("button[data-id]").forEach(b => {
+    b.addEventListener("click", () => {
+      const cart = loadCart().filter(i => i.id !== b.dataset.id);
+      saveCart(cart);
+      renderDrawer();
+    });
+  });
+
+  let subtotal = 0;
+  let totalWeight = 0;
+  let hasImport = false;
+  cart.forEach(i => {
+    subtotal += (i.priceUsd || 0) * i.qty;
+    if (i.weight) totalWeight += i.weight * i.qty;
+    if (i.origin === 'importado') hasImport = true;
+  });
+  const commission = subtotal * COMMISSION_RATE; // 1%
+  let shippingCost = 0;
+  if (totalWeight > 0) {
+    const rate = hasImport ? SHIPPING_COST_PER_KG_IMPORT : SHIPPING_COST_PER_KG_LOCAL;
+    shippingCost = totalWeight * rate;
+  }
+  const total = subtotal + commission + shippingCost;
+  const breakdown = document.getElementById("priceBreakdown");
+  if (subtotal > 0) {
+    breakdown.innerHTML = `
+      <div class="calc-row"><span>Subtotal (USD)</span><span>$${subtotal.toFixed(2)}</span></div>
+      <div class="calc-row" style="color:var(--orange);"><span>Comisión (${COMMISSION_RATE*100}%)</span><span>+ $${commission.toFixed(2)}</span></div>
+      ${shippingCost > 0 ? `<div class="calc-row" style="color:var(--blue);"><span>Envío (${totalWeight.toFixed(1)} kg)</span><span>+ $${shippingCost.toFixed(2)}</span></div>` : ''}
+      <div class="calc-row total"><span>Total</span><span>$${total.toFixed(2)}</span></div>
+    `;
+  } else {
+    breakdown.innerHTML = "";
+  }
+}
+
+function buildOrderText() {
+  const cart = loadCart();
+  if (cart.length === 0) return "Hola MOAShop, quiero hacer un pedido.";
+  const fecha = new Date().toLocaleDateString("es-ES");
+  let text = "🧾 VALE DE REGISTRO DE VENTA — MOAShop\nFecha: " + fecha + "\n\nPedido:\n";
+  cart.forEach(i => { text += `- ${i.name} x${i.qty}\n`; });
+  const subtotal = cart.reduce((acc, i) => acc + (i.priceUsd || 0) * i.qty, 0);
+  const commission = subtotal * COMMISSION_RATE;
+  const totalWeight = cart.reduce((acc, i) => acc + (i.weight || 0) * i.qty, 0);
+  const hasImport = cart.some(i => i.origin === 'importado');
+  const rate = hasImport ? SHIPPING_COST_PER_KG_IMPORT : SHIPPING_COST_PER_KG_LOCAL;
+  const shipping = totalWeight * rate;
+  const total = subtotal + commission + shipping;
+  if (subtotal > 0) {
+    text += `\n--- Desglose ---\nProducto: $${subtotal.toFixed(2)} USD\nEnvío: $${shipping.toFixed(2)} USD (${totalWeight.toFixed(1)} kg)\nComisión MOAShop (${COMMISSION_RATE*100}%): $${commission.toFixed(2)} USD\nTOTAL: $${total.toFixed(2)} USD`;
+  }
+  text += "\n\nPago verificado al 100% antes de ordenar al proveedor.";
+  text += "\n\nCliente: \nDirección: \nTeléfono: ";
+  return text;
+}
+
+document.getElementById("sendWA").addEventListener("click", () => {
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(buildOrderText())}`, "_blank");
+});
+document.getElementById("sendTG").addEventListener("click", () => {
+  window.open(`https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(buildOrderText())}`, "_blank");
+});
+
+// ================================================================
+//  PUBLICAR PEDIDO PARA MOVERS
+// ================================================================
+document.getElementById("publishOrderBtn").addEventListener("click", () => {
+  const cart = loadCart();
+  if (cart.length === 0) { alert("Tu pedido está vacío."); return; }
+  const order = {
+    id: Date.now().toString(),
+    items: cart.map(i => ({ name: i.name, qty: i.qty, priceUsd: i.priceUsd })),
+    total: cart.reduce((acc, i) => acc + (i.priceUsd || 0) * i.qty, 0),
+    status: "disponible",
+    mover: null,
+    createdAt: new Date().toISOString(),
+    client: "Anónimo"
+  };
+  const orders = loadOrders();
+  orders.push(order);
+  saveOrders(orders);
+  alert("✅ Pedido publicado para que los Movers lo tomen.");
+});
+
+// ================================================================
+//  MOVERS SISTEMA (sin cambios)
+// ================================================================
+const modalMovers = document.getElementById("modalMovers");
+const overlayMovers = document.getElementById("overlayMovers");
+function openMoversModal() { modalMovers.classList.add("open"); overlayMovers.classList.add("show"); renderMovers(); }
+function closeMoversModal() { modalMovers.classList.remove("open"); overlayMovers.classList.remove("show"); }
+document.getElementById("openMoversModal").addEventListener("click", openMoversModal);
+document.getElementById("openMoversModalFooter").addEventListener("click", openMoversModal);
+document.getElementById("closeMovers").addEventListener("click", closeMoversModal);
+overlayMovers.addEventListener("click", closeMoversModal);
+
+const moverTabs = {
+  register: document.getElementById("moverTabRegister"),
+  orders: document.getElementById("moverTabOrders"),
+  myorders: document.getElementById("moverTabMyOrders"),
+  ranking: document.getElementById("moverTabRanking")
+};
+const moverPanels = {
+  register: document.getElementById("moverRegisterPanel"),
+  orders: document.getElementById("moverOrdersPanel"),
+  myorders: document.getElementById("moverMyOrdersPanel"),
+  ranking: document.getElementById("moverRankingPanel")
+};
+
+function showMoverPanel(panelId) {
+  Object.keys(moverPanels).forEach(key => {
+    moverPanels[key].style.display = (key === panelId) ? 'block' : 'none';
+  });
+}
+moverTabs.register.addEventListener("click", () => { showMoverPanel('register'); renderMovers(); });
+moverTabs.orders.addEventListener("click", () => { showMoverPanel('orders'); renderMovers(); });
+moverTabs.myorders.addEventListener("click", () => { showMoverPanel('myorders'); renderMovers(); });
+moverTabs.ranking.addEventListener("click", () => { showMoverPanel('ranking'); renderMovers(); });
+showMoverPanel('register');
+
+document.getElementById("moverRegisterBtn").addEventListener("click", () => {
+  const name = document.getElementById("moverName").value.trim();
+  const phone = document.getElementById("moverPhone").value.trim();
+  const zone = document.getElementById("moverZone").value;
+  if (!name || !phone) {
+    document.getElementById("moverRegisterMsg").textContent = "⚠️ Completa todos los campos.";
+    document.getElementById("moverRegisterMsg").style.color = "var(--red)";
+    return;
+  }
+  const movers = loadMovers();
+  if (movers.find(m => m.phone === phone)) {
+    document.getElementById("moverRegisterMsg").textContent = "⚠️ Este número ya está registrado.";
+    document.getElementById("moverRegisterMsg").style.color = "var(--red)";
+    return;
+  }
+  movers.push({ id: Date.now().toString(), name, phone, zone, rating: 0, ratings: [] });
+  saveMovers(movers);
+  document.getElementById("moverRegisterMsg").textContent = "✅ Te has registrado como Mover exitosamente.";
+  document.getElementById("moverRegisterMsg").style.color = "var(--green-secondary)";
+  renderMovers();
+});
+
+function renderMovers() {
+  const orders = loadOrders();
+  const available = orders.filter(o => o.status === "disponible");
+  const availDiv = document.getElementById("availableOrdersList");
+  if (available.length === 0) {
+    availDiv.innerHTML = "<p style='color:var(--ink-soft);'>No hay pedidos disponibles.</p>";
+  } else {
+    availDiv.innerHTML = available.map(o => `
+      <div class="mover-card">
+        <div class="info">
+          <h4>Pedido #${o.id.slice(-6)}</h4>
+          <p>${o.items.map(i => `${i.name} x${i.qty}`).join(', ')}</p>
+          <p><strong>$${o.total.toFixed(2)} USD</strong></p>
+        </div>
+        <button class="btn-sm green" data-orderid="${o.id}">Tomar pedido</button>
+      </div>
+    `).join('');
+    availDiv.querySelectorAll('button[data-orderid]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const orderId = btn.dataset.orderid;
+        const moverPhone = prompt("Ingresa tu número de teléfono registrado como Mover:");
+        if (!moverPhone) return;
+        const movers = loadMovers();
+        const mover = movers.find(m => m.phone === moverPhone);
+        if (!mover) { alert("⚠️ No estás registrado como Mover. Regístrate primero."); return; }
+        const orders = loadOrders();
+        const order = orders.find(o => o.id === orderId);
+        if (order && order.status === "disponible") {
+          order.status = "asignado";
+          order.mover = moverPhone;
+          saveOrders(orders);
+          renderMovers();
+          alert("✅ Has tomado este pedido. Coordina con el cliente por WhatsApp.");
+        }
+      });
+    });
+  }
+
+  const moverPhone = prompt("Para ver tus pedidos, ingresa tu número de teléfono (o cancela):");
+  const myOrdersDiv = document.getElementById("myOrdersList");
+  if (!moverPhone) {
+    myOrdersDiv.innerHTML = "<p style='color:var(--ink-soft);'>Ingresa tu teléfono para ver tus pedidos.</p>";
+  } else {
+    const allOrders = loadOrders();
+    const mine = allOrders.filter(o => o.mover === moverPhone);
+    if (mine.length === 0) {
+      myOrdersDiv.innerHTML = "<p style='color:var(--ink-soft);'>No tienes pedidos asignados.</p>";
+    } else {
+      myOrdersDiv.innerHTML = mine.map(o => `
+        <div class="mover-card">
+          <div class="info">
+            <h4>Pedido #${o.id.slice(-6)}</h4>
+            <p>${o.items.map(i => `${i.name} x${i.qty}`).join(', ')}</p>
+            <p><strong>$${o.total.toFixed(2)} USD</strong></p>
+            <p>Estado: ${o.status === 'asignado' ? '🟡 En camino' : '🟢 Entregado'}</p>
+          </div>
+          ${o.status === 'asignado' ? `<button class="btn-sm green" data-orderid="${o.id}">Marcar como entregado</button>` : ''}
+        </div>
+      `).join('');
+      myOrdersDiv.querySelectorAll('button[data-orderid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const orderId = btn.dataset.orderid;
+          const orders = loadOrders();
+          const order = orders.find(o => o.id === orderId);
+          if (order) {
+            order.status = "entregado";
+            saveOrders(orders);
+            renderMovers();
+            alert("✅ Has marcado el pedido como entregado.");
+          }
+        });
+      });
+    }
+  }
+
+  const movers = loadMovers();
+  const rankingDiv = document.getElementById("rankingList");
+  if (movers.length === 0) {
+    rankingDiv.innerHTML = "<p style='color:var(--ink-soft);'>No hay Movers registrados.</p>";
+  } else {
+    const sorted = [...movers].sort((a, b) => (b.rating || 0) - (a.rating || 0));
+    rankingDiv.innerHTML = sorted.map((m, idx) => `
+      <div class="mover-card">
+        <div class="info">
+          <h4>#${idx+1} ${m.name}</h4>
+          <p>📞 ${m.phone} · Zona: ${m.zone}</p>
+          <div class="stars">⭐ ${m.rating ? m.rating.toFixed(1) : 'Sin evaluar'}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+// ================================================================
+//  PROMOTORES SISTEMA (sin cambios)
+// ================================================================
+const modalPromoters = document.getElementById("modalPromoters");
+const overlayPromoters = document.getElementById("overlayPromoters");
+function openPromotersModal() { modalPromoters.classList.add("open"); overlayPromoters.classList.add("show"); renderPromoters(); }
+function closePromotersModal() { modalPromoters.classList.remove("open"); overlayPromoters.classList.remove("show"); }
+document.getElementById("openPromotersModal").addEventListener("click", openPromotersModal);
+document.getElementById("openPromotersModalFooter").addEventListener("click", openPromotersModal);
+document.getElementById("closePromoters").addEventListener("click", closePromotersModal);
+overlayPromoters.addEventListener("click", closePromotersModal);
+
+const promoterTabs = {
+  store: document.getElementById("promoterTabMyStore"),
+  add: document.getElementById("promoterTabAdd"),
+  earnings: document.getElementById("promoterTabEarnings")
+};
+const promoterPanels = {
+  store: document.getElementById("promoterStorePanel"),
+  add: document.getElementById("promoterAddPanel"),
+  earnings: document.getElementById("promoterEarningsPanel")
+};
+function showPromoterPanel(panelId) {
+  Object.keys(promoterPanels).forEach(key => {
+    promoterPanels[key].style.display = (key === panelId) ? 'block' : 'none';
+  });
+}
+promoterTabs.store.addEventListener("click", () => { showPromoterPanel('store'); renderPromoters(); });
+promoterTabs.add.addEventListener("click", () => { showPromoterPanel('add'); renderPromoters(); });
+promoterTabs.earnings.addEventListener("click", () => { showPromoterPanel('earnings'); renderPromoters(); });
+showPromoterPanel('store');
+
+function addToPromoterStore(productId) {
+  const product = PRODUCTS.find(p => p.id === productId);
+  if (!product) return;
+  let store = loadPromoterStore();
+  if (store.find(p => p.id === productId)) {
+    alert("Este producto ya está en tu tienda.");
+    return;
+  }
+  const promoPrice = product.priceUsd * (1 + PROMOTER_COMMISSION);
+  store.push({
+    id: product.id,
+    name: product.name,
+    price: product.priceUsd,
+    promoPrice: promoPrice,
+    commission: product.priceUsd * PROMOTER_COMMISSION,
+    icon: product.icon,
+    source: product.source
+  });
+  savePromoterStore(store);
+  renderPromoters();
+  alert(`✅ Producto "${product.name}" añadido a tu tienda. Precio de promoción: $${promoPrice.toFixed(2)} USD.`);
+}
+
+function renderPromoters() {
+  const store = loadPromoterStore();
+  const storeDiv = document.getElementById("promoterStoreList");
+  if (store.length === 0) {
+    storeDiv.innerHTML = "<p style='color:var(--ink-soft);'>No has añadido productos aún. Ve a 'Añadir productos'.</p>";
+  } else {
+    storeDiv.innerHTML = store.map(p => `
+      <div class="promo-card">
+        <div class="info">
+          <h4>${p.icon} ${p.name}</h4>
+          <p>Precio original: $${p.price.toFixed(2)} | Tu precio: $${p.promoPrice.toFixed(2)}</p>
+          <p>Comisión: $${p.commission.toFixed(2)} USD</p>
+        </div>
+        <button class="btn-sm red" data-id="${p.id}">Eliminar</button>
+      </div>
+    `).join('');
+    storeDiv.querySelectorAll('button[data-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        let store = loadPromoterStore();
+        store = store.filter(p => p.id !== btn.dataset.id);
+        savePromoterStore(store);
+        renderPromoters();
+      });
+    });
+  }
+
+  const linkSpan = document.getElementById("promoterLink");
+  const refCode = "PROMO" + Date.now().toString().slice(-6);
+  linkSpan.textContent = window.location.origin + window.location.pathname + '?ref=' + refCode;
+
+  const addDiv = document.getElementById("promoterAddList");
+  const currentStore = loadPromoterStore();
+  const available = PRODUCTS.filter(p => !currentStore.find(s => s.id === p.id) && p.priceUsd > 0);
+  if (available.length === 0) {
+    addDiv.innerHTML = "<p style='color:var(--ink-soft);'>Todos los productos ya están en tu tienda.</p>";
+  } else {
+    addDiv.innerHTML = available.map(p => `
+      <div class="promo-card">
+        <div class="info">
+          <h4>${p.icon} ${p.name}</h4>
+          <p>Precio: $${p.priceUsd.toFixed(2)} USD | Comisión para ti: $${(p.priceUsd * PROMOTER_COMMISSION).toFixed(2)} USD</p>
+        </div>
+        <button class="btn-sm green" data-id="${p.id}">➕ Añadir</button>
+      </div>
+    `).join('');
+    addDiv.querySelectorAll('button[data-id]').forEach(btn => {
+      btn.addEventListener('click', () => addToPromoterStore(btn.dataset.id));
+    });
+  }
+
+  const earningsDiv = document.getElementById("promoterEarningsList");
+  const totalEarnings = store.reduce((acc, p) => acc + p.commission, 0);
+  if (store.length === 0) {
+    earningsDiv.innerHTML = "<p style='color:var(--ink-soft);'>Aún no tienes ganancias. Agrega productos y promociónalos.</p>";
+  } else {
+    earningsDiv.innerHTML = `
+      <div style="font-size:1.2rem;font-weight:700;margin-bottom:12px;">Total ganado: $${totalEarnings.toFixed(2)} USD</div>
+      ${store.map(p => `<div class="promo-card"><div class="info"><h4>${p.icon} ${p.name}</h4><p>Comisión: $${p.commission.toFixed(2)} USD</p></div></div>`).join('')}
+    `;
+  }
+}
+
+// ================================================================
+//  CHECKOUT INTELIGENTE
+// ================================================================
+const modalCheckout = document.getElementById("modalCheckout");
+const overlayCheckout = document.getElementById("overlayCheckout");
+const paymentOptionsDiv = document.getElementById("paymentOptions");
+const checkoutSub = document.getElementById("checkoutSub");
+
+document.getElementById("checkoutBtn").addEventListener("click", () => {
+  const cart = loadCart();
+  if (cart.length === 0) { alert("Tu pedido está vacío."); return; }
+  renderPaymentOptions();
+  modalCheckout.classList.add("open");
+  overlayCheckout.classList.add("show");
+});
+
+function renderPaymentOptions() {
+  const userLocation = loadLocation();
+  const cart = loadCart();
+  const subtotal = cart.reduce((acc, i) => acc + (i.priceUsd || 0) * i.qty, 0);
+  const totalWeight = cart.reduce((acc, i) => acc + (i.weight || 0) * i.qty, 0);
+  const hasImport = cart.some(i => i.origin === 'importado');
+  const rate = hasImport ? SHIPPING_COST_PER_KG_IMPORT : SHIPPING_COST_PER_KG_LOCAL;
+  const shipping = totalWeight * rate;
+  const commission = subtotal * COMMISSION_RATE;
+  const total = subtotal + commission + shipping;
+
+  checkoutSub.textContent = `Total: $${total.toFixed(2)} USD · Ubicación: ${userLocation === 'cuba' ? '🇨🇺 Cuba' : '🌍 Extranjero'}`;
+
+  let html = '';
+  if (userLocation === 'extranjero') {
+    html += `<div class="payment-option" onclick="showPaymentInstructions('remesa')">
+      <div class="icon">💳</div>
+      <div class="info"><h4>Remesa a Tarjeta Clásica (USD)</h4>
+      <p>Usa Safe Pay Today (EE.UU.) o VeltroPay (Europa).</p></div>
+      <span class="badge">Recomendado</span>
+    </div>`;
+    html += `<div class="payment-option" onclick="showPaymentInstructions('crypto')">
+      <div class="icon">₿</div>
+      <div class="info"><h4>Pago con Cripto (USDT)</h4>
+      <p>Envía USDT a mi billetera Trust Wallet (TRC-20).</p></div>
+    </div>`;
+    html += `<div class="payment-option" onclick="showPaymentInstructions('qvapay')">
+      <div class="icon">💠</div>
+      <div class="info"><h4>Pago con QvaPay (USDT)</h4>
+      <p>Paga con USDT (TRC-20) desde tu cuenta QvaPay.</p></div>
+    </div>`;
+    const hasExternal = cart.some(i => i.source && i.source !== '⭐ Propio');
+    if (hasExternal) {
+      html += `<div class="payment-option" onclick="showPaymentInstructions('external')">
+        <div class="icon">🏪</div>
+        <div class="info"><h4>Pagar directamente en el proveedor</h4>
+        <p>Serás redirigido a la tienda oficial.</p></div>
+      </div>`;
+    }
+  } else {
+    html += `<div class="payment-option" onclick="showPaymentInstructions('transfermovil')">
+      <div class="icon">📱</div>
+      <div class="info"><h4>Transfermóvil / Enzona (CUP/MLC)</h4>
+      <p>Paga directamente desde tu móvil.</p></div>
+    </div>`;
+    html += `<div class="payment-option" onclick="showPaymentInstructions('saldo')">
+      <div class="icon">📲</div>
+      <div class="info"><h4>Saldo móvil (-25%)</h4>
+      <p>Paga con tu saldo. 360 de saldo = 1,000 CUP de referencia.</p></div>
+    </div>`;
+    html += `<div class="payment-option" onclick="showPaymentInstructions('efectivo')">
+      <div class="icon">💵</div>
+      <div class="info"><h4>Efectivo contra entrega (Moa)</h4>
+      <p>Paga al recibir el producto en tu domicilio.</p></div>
+    </div>`;
+  }
+  paymentOptionsDiv.innerHTML = html;
+}
+
+window.showPaymentInstructions = function(method) {
+  let msg = '';
+  switch(method) {
+    case 'remesa':
+      msg = '💳 Pago a Tarjeta Clásica (FINCIMEX):\nPide el número de tarjeta por WhatsApp (+53 58601299) antes de enviar.\nNunca envíes dinero a un número publicado sin confirmarlo con nosotros.';
+      break;
+    case 'crypto':
+      msg = '₿ Pago con USDT (red TRC-20):\nPide la dirección de la billetera por WhatsApp (+53 58601299) antes de enviar.\nConfirma siempre la red TRC-20; otra red pierde el dinero.';
+      break;
+    case 'qvapay':
+      msg = '💠 Paga con QvaPay (USDT TRC-20):\nUsa la app QvaPay para enviar USDT.\n[Datos de la cuenta QvaPay por confirmar antes de publicar — no publiques con datos inventados. Confirma el pago por WhatsApp.]';
+      break;
+    case 'external':
+      msg = '🏪 Serás redirigido a la tienda del proveedor para completar el pago. Luego confirma tu pedido por WhatsApp.';
+      break;
+    case 'transfermovil':
+      msg = '📱 Realiza el pago por Transfermóvil a:\nNúmero: 53 58601299\nTitular: Marcos Matos\nBanco: BANDEC\nEnvía el comprobante por WhatsApp.';
+      break;
+    case 'saldo':
+      msg = '📲 Pago con saldo móvil (-25%):\nValoración de referencia: 360 de saldo = 1,000 CUP.\nConfirma el monto exacto en saldo por WhatsApp (+53 58601299) antes de transferir.';
+      break;
+    case 'efectivo':
+      msg = '💵 Paga en efectivo (CUP/USD) al recibir tu pedido en Moa. El Mover te contactará.';
+      break;
+    default: msg = 'Método de pago seleccionado.';
+  }
+  alert(msg);
+};
+
+document.getElementById("closeCheckout").addEventListener("click", () => {
+  modalCheckout.classList.remove("open");
+  overlayCheckout.classList.remove("show");
+});
+overlayCheckout.addEventListener("click", () => {
+  modalCheckout.classList.remove("open");
+  overlayCheckout.classList.remove("show");
+});
+
+// ================================================================
+//  DRAWER, ENCARGOS, PUNTOS, SERVICE WORKER (sin cambios)
+// ================================================================
+const drawer = document.getElementById("drawer");
+const overlayCart = document.getElementById("overlayCart");
+function openDrawer() { drawer.classList.add("open"); overlayCart.classList.add("show"); }
+function closeDrawer() { drawer.classList.remove("open"); overlayCart.classList.remove("show"); }
+document.getElementById("cartToggle").addEventListener("click", () => { renderDrawer(); openDrawer(); });
+overlayCart.addEventListener("click", closeDrawer);
+
+const modalEncargo = document.getElementById("modalEncargo");
+const overlayEncargo = document.getElementById("overlayEncargo");
+document.getElementById("openEncargo").addEventListener("click", () => {
+  modalEncargo.classList.add("open");
+  overlayEncargo.classList.add("show");
+});
+document.getElementById("closeEncargo").addEventListener("click", () => {
+  modalEncargo.classList.remove("open");
+  overlayEncargo.classList.remove("show");
+});
+overlayEncargo.addEventListener("click", () => {
+  modalEncargo.classList.remove("open");
+  overlayEncargo.classList.remove("show");
+});
+document.getElementById("encargoForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  const producto = document.getElementById("encProducto").value.trim();
+  const cantidad = document.getElementById("encCantidad").value || "1";
+  const presupuesto = document.getElementById("encPresupuesto").value.trim() || "flexible";
+  const notas = document.getElementById("encNotas").value.trim();
+  let mensaje = `🔍 *Buscar por mí - MOAShop*\n\n📦 Producto: ${producto}\n🔢 Cantidad: ${cantidad}\n💰 Presupuesto: ${presupuesto}`;
+  if (notas) mensaje += `\n📝 Notas: ${notas}`;
+  const isTelegram = e.submitter && e.submitter.classList.contains("btn-tg");
+  if (isTelegram) {
+    window.open(`https://t.me/${TELEGRAM_USERNAME}?text=${encodeURIComponent(mensaje)}`, "_blank");
+  } else {
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`, "_blank");
+  }
+  modalEncargo.classList.remove("open");
+  overlayEncargo.classList.remove("show");
+  this.reset();
+});
+
+function getLevel(points) {
+  if (points >= 600) return { name: "Zafiro", emoji: "💎" };
+  if (points >= 300) return { name: "Oro", emoji: "🥇" };
+  if (points >= 100) return { name: "Plata", emoji: "🥈" };
+  return { name: "Bronce", emoji: "🥉" };
+}
+
+function renderPoints() {
+  const pts = loadPoints();
+  document.getElementById("pointsDisplay").textContent = pts;
+  const level = getLevel(pts);
+  document.getElementById("levelBadge").textContent = `${level.emoji} ${level.name}`;
+}
+
+(function dailyVisitPoints() {
+  const today = new Date().toISOString().slice(0, 10);
+  const lastVisit = localStorage.getItem("moashop_last_visit");
+  if (lastVisit !== today) {
+    localStorage.setItem("moashop_last_visit", today);
+    savePoints(loadPoints() + 1); // NorbelioCoin: visita diaria con actividad = +1 Nb (antes +5)
+  }
+})();
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./moashop-sw.js").catch(() => {});
+}
+
+renderGrid();
+cargarCatalogo();
+renderDrawer();
+renderPoints();
+</script>
+
+<script>
+// ================================================================
+//  MINIAPP: Telegram + QvaPay (18 dic 2026)
+//  La misma página funciona en navegador, dentro de Telegram
+//  y dentro de la app de QvaPay. Sin secretos en el código:
+//  el app-secret de QvaPay vive SOLO en el servidor.
+// ================================================================
+(function () {
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var enTelegram = !!(tg && tg.initData);
+  var enQvaPay = !!window.QvaPay;
+  window.MOASHOP_ENTORNO = enTelegram ? "telegram" : (enQvaPay ? "qvapay" : "web");
+
+  if (enTelegram) {
+    try {
+      tg.ready();
+      tg.expand(); // pantalla completa dentro de Telegram
+      if (tg.setHeaderColor) tg.setHeaderColor("#2A5CAA");
+      var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u && u.first_name) {
+        var saludo = document.createElement("div");
+        saludo.textContent = "Hola, " + u.first_name + " 👋 Bienvenido a MOAShop";
+        saludo.style.cssText = "text-align:center;padding:8px;font-weight:bold;color:#2A5CAA";
+        document.body.insertBefore(saludo, document.body.firstChild);
+      }
+      // Botón principal de Telegram: enviar el Vale por WhatsApp
+      var btn = tg.MainButton;
+      btn.setText("🧾 Enviar pedido por WhatsApp");
+      btn.onClick(function () {
+        var url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(buildOrderText());
+        if (tg.openLink) tg.openLink(url); else window.open(url, "_blank");
+      });
+      setInterval(function () {
+        var cart = (typeof loadCart === "function") ? loadCart() : [];
+        if (cart.length > 0) btn.show(); else btn.hide();
+      }, 800);
+    } catch (e) { /* si algo falla, la tienda sigue como web normal */ }
+  }
+
+  if (enQvaPay) {
+    // Dentro de QvaPay: el login y el pago con saldo+PIN los da
+    // window.QvaPay. Se conecta cuando exista el servidor que
+    // crea facturas y recibe el webhook (nunca el app-secret aquí).
+    console.log("MOAShop dentro de QvaPay: pago con saldo pendiente de servidor.");
+  }
+})();
+</script>
+</body>
+</html>
